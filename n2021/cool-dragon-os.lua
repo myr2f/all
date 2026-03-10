@@ -6,56 +6,55 @@ local lpc = lp.Character
 
 if kiryu then
 	local ignoreclone = kiryu.Ignore:Clone()
-ignoreclone.Parent = nil
-for _, v in pairs(ignoreclone:GetChildren()) do
-    local weld = v:FindFirstChildOfClass("Weld")
-    if weld then
-        local part = weld.Name:split(" 🡪 ")[1]
-        if part then
-            local foundpart = lpc:FindFirstChild(part)
-            if foundpart then
-                weld.Part0 = foundpart
-            end
-        end
-    end
+	ignoreclone.Parent = nil
+	for _, v in pairs(ignoreclone:GetChildren()) do
+	    local weld = v:FindFirstChildOfClass("Weld")
+	    if weld then
+	        local part = weld.Name:split(" 🡪 ")[1]
+	        if part then
+	            local foundpart = lpc:FindFirstChild(part)
+	            if foundpart then
+	                weld.Part0 = foundpart
+	            end
+	        end
+	    end
+	end
+	ignoreclone.Parent = lpc
+	local function changecolors()
+	    for _, v in pairs(lpc:GetChildren()) do
+	        if v:IsA("MeshPart") then
+	            local kiryupart = kiryu:FindFirstChild(v.Name)
+	            if kiryupart then
+	                v.Color = kiryupart.Color
+	                v.Material = kiryupart.Material
+	            end
+	        elseif v:IsA("Accessory") or v:IsA("Shirt") or v:IsA("Pants") then
+	            v:Destroy()
+	        end
+	    end
+	end
+	changecolors()
+	lpc.Head.face.Texture = kiryu.Head.face.Texture
+	lpc["Body Colors"].HeadColor3 = kiryu.Head.Color
+	changecolors() --idk how this solves it
+	
+	local function makefake(partname)
+	    local part = lpc:FindFirstChild(partname)
+	    if part then
+	        local clone = part:Clone()
+	        clone.Name = "secret"
+	        clone:ClearAllChildren()
+	        part.Transparency = 1
+	        clone.Parent = lpc
+	        local weld = Instance.new("WeldConstraint")
+	        weld.Part0 = clone
+	        weld.Part1 = part
+	        weld.Parent = clone
+	    end
+	end
+	
+	makefake("LeftHand");makefake("LeftFoot");makefake("RightHand");makefake("RightFoot")
 end
-ignoreclone.Parent = lpc
-local function changecolors()
-    for _, v in pairs(lpc:GetChildren()) do
-        if v:IsA("MeshPart") then
-            local kiryupart = kiryu:FindFirstChild(v.Name)
-            if kiryupart then
-                v.Color = kiryupart.Color
-                v.Material = kiryupart.Material
-            end
-        elseif v:IsA("Accessory") or v:IsA("Shirt") or v:IsA("Pants") then
-            v:Destroy()
-        end
-    end
-end
-changecolors()
-lpc.Head.face.Texture = kiryu.Head.face.Texture
-lpc["Body Colors"].HeadColor3 = kiryu.Head.Color
-changecolors() --idk how this solves it
-
-local function makefake(partname)
-    local part = lpc:FindFirstChild(partname)
-    if part then
-        local clone = part:Clone()
-        clone.Name = "secret"
-        clone:ClearAllChildren()
-        part.Transparency = 1
-        clone.Parent = lpc
-        local weld = Instance.new("WeldConstraint")
-        weld.Part0 = clone
-        weld.Part1 = part
-        weld.Parent = clone
-    end
-end
-
-makefake("LeftHand");makefake("LeftFoot");makefake("RightHand");makefake("RightFoot")
-end
---Instance.new("Folder", lp).Name = "龍奴"
 local RS = game:GetService("ReplicatedStorage")
 local RF = game:GetService"ReplicatedFirst"
 local moves = RF.Moves
@@ -64,6 +63,7 @@ local styles = RS.Styles
 local ME = RS.Events.ME
 local realbrawler = styles.Brawler
 local realtiger = styles["堂島の龍"]
+realtiger.H_Fallen.Value = "H_FallenBeatdown"
 
 local mt = getrawmetatable(game)
 local oldNamecall = mt.__namecall
@@ -78,8 +78,8 @@ mt.__namecall = newcclosure(function(self, ...)
 		if args[1] == "changestyle" and args[2] == realtiger then
 			return oldNamecall(self, {"changestyle", realbrawler})
 		end
-	elseif method == "IsStudio" and getcallingscript() == client then
-		return true
+	--elseif method == "IsStudio" and getcallingscript() == client then
+	--	return true
 	end
     return oldNamecall(self, ...)
 end)
